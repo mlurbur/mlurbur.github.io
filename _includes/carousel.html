@@ -70,7 +70,6 @@
   var captions = root.querySelectorAll('.media-caption');
   var dots = root.querySelectorAll('.mc-dot');
   var idx = 0;
-  var timer;
 
   function show(n) {
     slides[idx].classList.add('mc-hidden');
@@ -82,17 +81,9 @@
     dots[idx].classList.add('mc-active');
   }
 
-  // Any manual choice restarts the 5-second clock.
-  function restart() {
-    clearInterval(timer);
-    timer = setInterval(function () { show(idx + 1); }, 5000);
-  }
-
   dots.forEach(function (dot, i) {
-    dot.addEventListener('click', function () { show(i); restart(); });
+    dot.addEventListener('click', function () { show(i); });
   });
-
-  restart();
 }());
 </script>
 {% endif %}
