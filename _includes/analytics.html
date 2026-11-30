@@ -7,3 +7,53 @@
 
   gtag('config', '{{ site.google_analytics }}');
 </script>
+<script>
+// Record every click on a link or slideshow dot as a GA4 "link_click" event,
+// with the link's text, where it goes, and the page section it sits in.
+// On localhost the event is printed to the browser console instead of sent.
+(function () {
+  var isLocal = /^(localhost|127\.0\.0\.1)$/.test(location.hostname);
+
+  // Name of the nearest heading above the element, e.g. "Publications".
+  function sectionOf(el) {
+    if (el.closest('#media-carousel')) return 'slideshow';
+    if (el.closest('#fn1')) return 'footer';
+    var headings = document.querySelectorAll('h1, h2, h3, h4');
+    var found = null;
+    for (var i = 0; i < headings.length; i++) {
+      if (headings[i].compareDocumentPosition(el) & Node.DOCUMENT_POSITION_FOLLOWING) {
+        found = headings[i];
+      } else {
+        break;
+      }
+    }
+    // The page title (the name at the top) is an h2; links under it are the header.
+    if (!found || found.id === 'moses-lurbur') return 'header';
+    return found.textContent.trim();
+  }
+
+  document.addEventListener('click', function (e) {
+    var el = e.target.closest('a[href], .mc-dot');
+    if (!el) return;
+    var params;
+    if (el.tagName === 'A') {
+      params = {
+        link_text: (el.textContent || '').replace(/\s+/g, ' ').trim().slice(0, 100),
+        link_url: el.href,
+        link_section: sectionOf(el)
+      };
+    } else {
+      params = {
+        link_text: el.getAttribute('aria-label') || 'slideshow dot',
+        link_url: '(slideshow dot)',
+        link_section: 'slideshow'
+      };
+    }
+    if (isLocal) {
+      console.log('[analytics] link_click', params);
+    } else if (typeof gtag === 'function') {
+      gtag('event', 'link_click', params);
+    }
+  }, true);
+}());
+</script>

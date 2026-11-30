@@ -3,7 +3,7 @@
 <div class="media-carousel" id="media-carousel">
   <div class="mc-frame">
     {% for item in items %}
-    {% assign caption = item.caption | replace: '{{url}}', site.url %}
+    {% assign caption = item.caption | replace: '{{url}}', site.baseurl %}
     <img class="mc-slide{% unless forloop.first %} mc-hidden{% endunless %}" src="{{ item.src }}" alt="{{ caption | markdownify | strip_html | strip_newlines | truncate: 100 }}">
     {% endfor %}
   </div>
@@ -18,7 +18,7 @@
 
   <div class="mc-captions">
     {% for item in items %}
-    {% assign caption = item.caption | replace: '{{url}}', site.url %}
+    {% assign caption = item.caption | replace: '{{url}}', site.baseurl %}
     <div class="media-caption{% unless forloop.first %} mc-hidden{% endunless %}">{{ caption | markdownify | remove: '<p>' | remove: '</p>' | strip_newlines }}</div>
     {% endfor %}
   </div>
